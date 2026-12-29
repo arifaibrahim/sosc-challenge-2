@@ -9,14 +9,13 @@
       ["project","Project name",5],
       ["title","Bug title",10],
       ["description","Description",15],
-      ["steps","Steps to reproduce",25,"A list of actions helps developers follow the same path and see the bug.","What did you do before the bug appeared?","Write one action per line, starting with where you began.","Open the app\nGo to Settings\nChange a setting\nClick Save"],
+      ["steps","Steps to reproduce",25,"A list of actions helps developers follow the same path and see the bug.","What did you do before the bug appeared?","Add one action at a time. Use the arrows to change the order and × to remove a step.","Open the app\nGo to Settings\nChange a setting\nClick Save"],
       ["expected","Expected behaviour",15,"The intended result helps developers understand what should change.","What did you expect to happen?","Describe what a successful result would look like.","My settings should be saved."],
       ["actual","Actual behaviour",15,"The result you saw tells developers what to look for when testing.","What happened instead?","Describe what you saw, even if nothing happened.","The page went blank."],
       ["environment","Environment details",10,"Some bugs only happen on certain devices, operating systems or browsers.","What were you using?","Include version numbers if you know them. For a desktop app, you can enter “Not applicable” for the browser."],
       ["frequency","Frequency",5,"Knowing how often it happens helps developers decide how many times to try.","How often does it happen?","Choose the closest match. You don’t need to repeat the actions."],
-      ["notes","Additional information",0,"","Anything else to add?","Optional. Include an error message or a screenshot link. Remove any private details first.","No error message appeared."]
+      ["notes","Additional information",0,"","Did you see an error message?","Optional. Include an error message or a screenshot link. Remove any private details first.","No error message appeared."]
     ];
-    const questions=sections.slice(3);
     const fields=k=>k==="environment"?["os","browser"]:[k];
     let answers={}, unsure=new Set(), editing=false;
     const value=k=>unsure.has(k)?"":(answers[k]||"").trim();
@@ -35,25 +34,49 @@
       else window.alert("Fill in the first three fields, check your score, then answer the guided questions. Copy or download the finished Markdown.");
     };
     const flow=$("flow");
+    const main=document.querySelector("main");
+    let original=null, actions=[""];
+    const questions=[...sections.slice(3,6),
+      ["os","Device or operating system",5,"","Which device are you using?","Include your operating system and version if you know them.","Windows 11 laptop"],
+      ["browser","Browser",5,"","Which browser are you using?","If the bug is in a desktop app, you can enter “Not applicable”.","Google Chrome"],
+      ...sections.slice(7)];
+    const notice="The score measures completeness. It can’t guarantee that a developer will reproduce the bug.";
+    const suggestion="Try naming what you clicked and what appeared on screen. For example, “After I clicked Save in Settings, the page went blank.”";
+    function vague(text){
+      const normalized=text.toLowerCase().replace(/[’']/g,"").replace(/[^a-z0-9]+/g," ").trim();
+      return /^(?:(?:it|this|something|(?:the |my )?(?:app|application|site|page|website)) (?:doesnt work|does not work|is broken|is wrong|is not working|isnt working|wont work|broke|fails)|something went wrong|there is a bug|theres a bug|not working|broken|bug)$/.test(normalized);
+    }
+    function hint(){
+      $("count").textContent=$("description").value.length+" / 2000";
+      $("tip").textContent=suggestion;
+      $("tip").hidden=!vague($("description").value);
+    }
     function show(html){
+      main.classList.add("active");
+      document.querySelector("aside").hidden=true;
       $("home").hidden=true;
       flow.hidden=false;
       flow.innerHTML=html;
-      flow.focus({preventScroll:true});
+      const heading=flow.querySelector("h2");
+      heading.tabIndex=-1;
+      heading.focus();
       window.scrollTo(0,0);
     }
     function basics(){
+      main.classList.remove("active");
+      document.querySelector("aside").hidden=false;
       flow.hidden=true;
       flow.textContent="";
       $("home").hidden=false;
+      hint();
       $("project").focus();
       window.scrollTo(0,0);
     }
-    $("basics").oninput=e=>{
+    form.oninput=e=>{
       e.target.setCustomValidity("");
-      $("count").textContent=$("description").value.length+" / 2000";
+      hint();
     };
-    $("basics").onsubmit=e=>{
+    form.onsubmit=e=>{
       e.preventDefault();
       for(const [k] of sections.slice(0,3)){
         answers[k]=$(k).value;
@@ -63,58 +86,111 @@
           return;
         }
       }
+      if(!original)original={score:score(),text:[value("project"),value("title"),value("description")].join("\n\n")};
       review();
     };
-    form.dataset.reproReady = "ready";
-    const notice="The score measures completeness. It can’t guarantee that a developer will reproduce the bug.";
+    form.dataset.reproReady="ready";
     function review(){
-      const missing=questions.filter(s=>points(s)<s[2]);
-      show(`<h1>Report completeness <span>${score()}%</span></h1><p>${notice}</p>
-      <div class="card"><progress aria-label="Completeness" max="100" value="${score()}"></progress>
-      <h2>${missing.length?"What’s missing?":"All sections complete"}</h2>
-      ${missing.map(s=>`<div class="item">${row(s[1],"+"+(s[2]-points(s))+"%")}<p>${s[3]}</p></div>`).join("")}
-      <details><summary>How your score is calculated</summary>${breakdown()}</details>
-      <div class="actions"><button id="back">Back</button><button class="primary" id="next">Help Me Complete My Report →</button></div></div>`);
+      const rows=sections.slice(0,8).map(s=>{
+        const earned=points(s),done=earned===s[2];
+        const state=done?"✓ Complete":earned?"Partial":"Missing";
+        return `<div class="item">${row(s[1],'<span class="'+(done?'done':'missing')+'">'+state+' · '+earned+'/'+s[2]+'%</span>')}${done?"":"<p>"+s[3]+"</p>"}</div>`;
+      });
+      show(`<div class="stage">STEP 2 OF 3 <i class="on"></i><i class="on"></i><i></i></div>
+        <h2>Report completeness <strong>${score()}%</strong></h2>
+        <progress aria-label="Report completeness" max="100" value="${score()}"></progress>
+        ${vague(value("description"))?'<p class="tip">'+suggestion+'</p>':""}
+        ${rows.join("")}<p>${notice}</p>
+        <div class="actions"><button id="back">Back</button><button class="primary" id="next">${editing?"Edit guided answers":"Help Me Complete My Report →"}</button>
+        ${editing?'<button id="save">Save changes and return</button>':""}</div>`);
       $("back").onclick=basics;
       $("next").onclick=()=>question(0);
+      if(editing)$("save").onclick=result;
     }
+
     function question(i){
-      const [key,name,, ,prompt,hint,example]=questions[i];
-      const keys=fields(key);
-      const last=i===questions.length-1;
-      let inputs;
-      if(key==="environment"){
-        inputs='<label for="os">Operating system</label><input id="os" placeholder="e.g. Windows 11"><label for="browser">Browser</label><input id="browser" placeholder="e.g. Google Chrome">';
+      const [key,name,,,prompt,helper,example]=questions[i];
+      const last=key==="notes";
+      let control;
+      if(key==="steps"){
+        control='<div id="steps"></div><button id="add" type="button">+ Add Step</button>';
       }else if(key==="frequency"){
-        inputs='<label for="frequency">Frequency</label><select id="frequency"><option value="">Select a frequency</option><option>Every time</option><option>Often</option><option>Sometimes</option><option>Rarely</option><option>Only once</option></select>';
-      }else inputs=`<label for="${key}">${name}</label><textarea id="${key}" placeholder="${example}"></textarea>`;
-      show(`<h1>Complete your report</h1><form class="card" id="question">
-        ${row("Question "+(i+1)+" of "+questions.length,'<span id="score"></span>')}
-        <progress id="progress" aria-label="Required questions answered" max="5"></progress>
-        <h2>${prompt}</h2><p>${hint}</p>${inputs}
+        control='<label for="frequency">Frequency</label><select id="frequency"><option value="">Select a frequency</option><option>Every time</option><option>Often</option><option>Sometimes</option><option>Rarely</option><option>Only once</option></select>';
+      }else{
+        const short=key==="os"||key==="browser";
+        control=`<label for="${key}">${name}</label>`+(short?`<input id="${key}" placeholder="${example}">`:`<textarea id="${key}" placeholder="${example}"></textarea>`);
+      }
+      show(`<div class="stage">STEP 3 OF 3 <i class="on"></i><i class="on"></i><i class="on"></i></div>
+        <form id="question">
+        ${row("Question "+(i+1)+" of "+questions.length,'<span id="score" aria-live="polite"></span>')}
+        <progress id="progress" aria-label="Questions completed" max="7"></progress>
+        <h2>${prompt}</h2><p>${helper}</p>
+        ${control}
         ${last?"":'<label class="check"><input type="checkbox" id="skip">I\'m not sure</label>'}
-        <div class="actions"><button type="button" id="back">Back</button><button class="primary">${last?"Generate the Report":"Next →"}</button></div>
-        ${editing?'<button type="button" id="finish" class="primary">Save changes and return</button>':""}</form>`);
-      for(const k of keys)$(k).value=answers[k]||"";
+        <div class="actions"><button type="button" id="back">Back</button><button class="primary">${last?"Generate the Report":"Next →"}</button>
+        ${editing?'<button type="button" id="finish">Save changes and return</button>':""}</div></form>`);
+      const q=$("question");
       if(!last)$("skip").checked=unsure.has(key);
+      function drawSteps(focus){
+        $("steps").innerHTML=actions.map((_,n)=>`
+          <div class="step">
+          <label>${n+1}.<input id="action-${n}" aria-label="Step ${n+1}" placeholder="${["Open the app","Go to Settings","Change a setting","Click Save"][n]||"Enter an action"}"></label>
+          <button type="button" aria-label="Move step ${n+1} up" id="up-${n}">↑</button>
+          <button type="button" aria-label="Move step ${n+1} down" id="down-${n}">↓</button>
+          <button type="button" aria-label="Remove step ${n+1}" id="remove-${n}">×</button></div>`).join("");
+        actions.forEach((text,n)=>{
+          $("action-"+n).value=text;
+          function move(to){
+            if(to<0||to>=actions.length)return;
+            actions.splice(to,0,actions.splice(n,1)[0]);
+            drawSteps(to);
+          }
+          $("up-"+n).onclick=()=>move(n-1);
+          $("down-"+n).onclick=()=>move(n+1);
+          $("remove-"+n).onclick=()=>{
+            actions.splice(n,1);
+            if(!actions.length)actions.push("");
+            drawSteps(Math.min(n,actions.length-1));
+          };
+        });
+        update();
+        if(focus!==undefined)$("action-"+focus).focus();
+      }
       function update(){
         const skip=!last&&$("skip").checked;
-        for(const k of keys){
-          answers[k]=$(k).value;
-          if(skip)unsure.add(k);else unsure.delete(k);
-          $(k).disabled=skip;
-          $(k).setCustomValidity("");
+        if(skip)unsure.add(key);else unsure.delete(key);
+        if(key==="steps"){
+          actions=actions.map((_,n)=>{
+            const field=$("action-"+n);
+            field.disabled=skip;
+            $("up-"+n).disabled=skip||n===0;
+            $("down-"+n).disabled=skip||n===actions.length-1;
+            $("remove-"+n).disabled=skip;
+            return field.value;
+          });
+          $("add").disabled=skip;
+          answers.steps=actions.join("\n");
+        }else{
+          answers[key]=$(key).value;
+          $(key).disabled=skip;
         }
-        if(!last&&!skip&&!points(questions[i]))$(key==="environment"?"os":key).setCustomValidity("Enter an answer or choose I'm not sure.");
+        const field=key==="steps"?$("action-0"):$(key);
+        field.setCustomValidity(!last&&!skip&&!points(questions[i])?"Enter an answer or choose I'm not sure.":"");
         $("score").textContent=score()+"% complete";
-        $("progress").value=questions.slice(0,5).filter(s=>points(s)||unsure.has(s[0])).length;
+        $("progress").value=questions.filter(s=>unsure.has(s[0])|| (s[0]==="notes"?value("notes"):points(s))).length;
       }
-      update();
-      $("question").oninput=update;
-      $("question").onchange=update;
-      $("question").onsubmit=e=>{e.preventDefault();last?result():question(i+1)};
+      if(key==="steps"){
+        drawSteps();
+        $("add").onclick=()=>{actions.push("");drawSteps(actions.length-1)};
+      }else{
+        $(key).value=answers[key]||"";
+        update();
+      }
+      q.oninput=update;
+      q.onchange=update;
+      q.onsubmit=e=>{e.preventDefault();update();if(q.reportValidity())last?result():question(i+1)};
       $("back").onclick=()=>i?question(i-1):review();
-      if(editing)$("finish").onclick=()=>{if($("question").reportValidity())result()};
+      if(editing)$("finish").onclick=()=>{if(q.reportValidity())result()};
     }
     function report(){
       const lines=steps();
@@ -135,13 +211,23 @@
       editing=true;
       const blocks=report();
       const markdown="# "+value("title")+"\n\n"+blocks.map(([heading,body])=>"## "+heading+"\n\n"+body).join("\n\n");
-      show(`<h1>Your report is ready</h1><p>${notice}</p>
-      <div class="card">${row("Report completeness",score()+"%")}
-      <details><summary>View score breakdown</summary>${breakdown()}</details>
-      <div class="actions"><button class="primary" id="copy">Copy Markdown</button><button id="download">Download .md</button><button id="toggle">Preview Report</button></div>
-      <div role="status" id="status"></div>
-      <pre id="source" tabindex="0"></pre><article id="preview" hidden></article>
-      <div class="actions"><button id="edit">Edit Report</button><button id="reset">Start New Report</button></div></div>`);
+      const env=points(sections[6]);
+      const total=steps().length;
+      show(`<div class="stage">REPORT GENERATED <i class="on"></i><i class="on"></i><i class="on"></i></div>
+        <h2>Your report is ready</h2>
+        <table aria-label="Before and after">
+        <tr><th>Before · ${original.score}%</th><th>After · ${score()}%</th></tr>
+        <tr><td>Plain description</td><td>GitHub Markdown</td></tr>
+        <tr><td>No steps listed</td><td>${total?total+" numbered step"+(total===1?"":"s"):"Steps unknown"}</td></tr>
+        <tr><td>No environment listed</td><td>${env===10?"Environment included":env?"Partial environment":"Environment unknown"}</td></tr></table>
+        <details><summary>View original report</summary><p class="original" id="original"></p></details>
+        <details><summary>View score breakdown</summary>${breakdown()}</details>
+        <p>${notice}</p>
+        <div class="actions"><button class="primary" id="copy">Copy Markdown</button><button id="download">Download .md</button><button id="toggle">Preview Report</button></div>
+        <div role="status" id="status"></div>
+        <pre id="source" tabindex="0"></pre><article id="preview" hidden></article>
+        <div class="actions"><button id="edit">Edit Report</button><button id="reset">Start New Report</button></div>`);
+      $("original").textContent=original.text;
       $("source").textContent=markdown;
       // Keep user text out of HTML, including links and pasted error messages.
       function add(parent,tag,text){
@@ -153,7 +239,7 @@
       const preview=$("preview");
       add(preview,"h2",value("title"));
       for(const [heading,body] of blocks){
-        add(preview,"h2",heading);
+        add(preview,"h3",heading);
         if(heading==="Steps to Reproduce"&&steps().length){
           const list=add(preview,"ol","");
           steps().forEach(s=>add(list,"li",s));
@@ -200,7 +286,7 @@
       $("edit").onclick=basics;
       $("reset").onclick=()=>{
         if(!confirm("Clear this report and start a new one?"))return;
-        answers={};
+        answers={}; original=null; actions=[""];
         unsure.clear();
         editing=false;
         $("basics").reset();
@@ -239,7 +325,7 @@
         ctx.fillRect(Math.round(x),Math.round(y),width,height);
       }
       const sky=ctx.createLinearGradient(0,0,0,h);
-      ["#0b0b1d","#10112b","#17163a","#352566","#7954bb"].forEach((c,i)=>sky.addColorStop(i/4,c));
+      ["#0e0e26","#1d1b47","#3e307b","#aa5ab0","#ffac86"].forEach((c,i)=>sky.addColorStop(i/4,c));
       rect(0,0,w,h,sky);
       for(let i=0;i<w*h/490;i++){
         const x=w*rand(),y=h*rand();
@@ -249,8 +335,8 @@
           rect(x-1,y,3,1,"#9c80ee");rect(x,y-1,1,3,"#a890ff");rect(x,y,1,1,"#fff");
         }
       }
-      if(w>300){
-        const mx=w*.856,my=h*.38;
+      if(w>320){
+        const mx=w*.406,my=h*.55;
         const glow=ctx.createRadialGradient(mx,my,3,mx,my,32);
         glow.addColorStop(0,"#9265ff40");glow.addColorStop(1,"#9265ff00");
         rect(mx-33,my-33,66,66,glow);
@@ -260,9 +346,9 @@
       }
       for(let i=0;i<25;i++){
         const x=w*rand(),y=h*(.59+rand()*.25);
-        for(let j=0;j<5;j++)rect(x+rand()*30,y+rand()*3,5+Math.floor(rand()*20),1,"#9662dd35");
+        for(let j=0;j<5;j++)rect(x+rand()*30,y+rand()*3,5+Math.floor(rand()*20),1,"#ffb8cf42");
       }
-      ["#453580","#30265e","#20194a","#141333","#0a0a20"].forEach((color,k)=>{
+      ["#754798","#4b3381","#20194a","#141333","#0a0a20"].forEach((color,k)=>{
         let noise=0;
         for(let x=0;x<w;x++){
           const edge=Math.abs(x/w-.5)*2;

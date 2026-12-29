@@ -4,39 +4,59 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ReproReady — Your first bug report starts here.</title>
-<link rel="stylesheet" href="style.css">
 <link rel="icon" href="data:,">
-<script defer src="script.js"></script>
+<link rel="stylesheet" href="./style.css">
+<script defer src="./script.js"></script>
 </head>
 <body>
 <canvas aria-hidden="true"></canvas>
 <header>
-  <div class="brand"><svg viewBox="0 0 15 14" aria-hidden="true" fill="#b198ff"><path d="M3 0h2v2H3zm7 0h2v2h-2zM5 2h5v1h2v2h1v1h2v2h-2v2h2v2h-2v-1h-2v2H9v1H6v-1H4v-2H2v1H0v-2h2V8H0V6h2V5h1V3h2z"/><path fill="#120e29" d="M4 6h2v3H4zm5 0h2v3H9z"/></svg>ReproReady</div>
-  <button id="help"><span class="icon" data-icon="help"></span>How it works</button>
+<div class="brand"><svg viewBox="0 0 15 14" aria-hidden="true"><path d="M3 0h2v2H3zm7 0h2v2h-2zM5 2h5v1h2v2h1v1h2v2h-2v2h2v2h-2v-1h-2v2H9v1H6v-1H4v-2H2v1H0v-2h2V8H0V6h2V5h1V3h2z"/><path fill="#120e29" d="M4 6h2v3H4zm5 0h2v3H9z"/></svg>ReproReady</div>
+<button id="help"><span class="icon" data-icon="help"></span>How it works</button>
 </header>
 <main>
-<section id="home">
-<h1>Your first bug report <span>starts here.</span></h1>
+<aside>
+<h1>Your first bug<br>report <span>starts here.</span></h1>
 <p>Found a bug? Let's turn it into a report that developers can understand.</p>
-<form class="card" id="basics">
+<svg id="mascot" aria-hidden="true" viewBox="0 0 68 46" shape-rendering="crispEdges">
+<path fill="#ffdf98" d="M7 12h1v3h3v1H8v3H7v-3H4v-1h3zM59 24h1v2h2v1h-2v2h-1v-2h-2v-1h2zM49 2h1v2h2v1h-2v2h-1V5h-2V4h2z"/>
+<path fill="#fceaff" d="M15 33h2v2h-2zm44-22h2v2h-2zM20 4h2v2h-2z"/>
+<path fill="#c6b3ff" d="M23 18h-5v-2h-6v6h2v3h6v2h-4v4h7zm22 0h5v-2h6v6h-2v3h-6v2h4v4h-7z"/>
+<path fill="#fffaff" d="M12 16h6v2h-4v4h-2zm38 0h6v6h-2v-4h-4zM16 27h5v2h-5zm31 0h5v2h-5z"/>
+<path fill="#151031" d="M24 7h4v4h3v3h6v-3h3V7h4v4h-2v2h-2v2h4v3h3v4h2v9h-3v3h-4v3H26v-3h-4v-3h-3v-9h2v-4h3v-3h4v-2h-2v-2h-2z"/>
+<path fill="#35bfa9" d="M26 17h16v3h3v3h2v7h-3v2h-4v3H28v-3h-4v-2h-3v-7h2v-3h3z"/>
+<path fill="#79ffce" d="M26 17h16v3h3v8h-3v2h-4v2H28v-2h-4v-2h-3v-5h2v-3h3z"/>
+<path fill="#182041" d="M27 22h3v5h-3zm11 0h3v5h-3zm-7 5h2v1h2v-1h2v2h-6z"/>
+<path fill="#fff" d="M26 18h6v1h-6zm-2 2h2v2h-2zm3 2h1v1h-1zm11 0h1v1h-1z"/>
+<path fill="#ff91b7" d="M24 27h4v2h-4zm16 0h4v2h-4z"/>
+</svg>
+</aside>
+<div>
+<section id="home" class="card">
+<div class="stage">STEP 1 OF 3 <i class="on"></i><i></i><i></i></div>
+<h2>Describe the bug</h2>
+<noscript>Enable JavaScript in your browser to check your report.</noscript>
+<form id="basics">
 <label for="project"><span class="icon" data-icon="folder"></span>Project name</label>
 <input id="project" required placeholder="e.g. ExampleApp">
 <label for="title"><span class="icon" data-icon="bug"></span>Bug title</label>
 <input id="title" required placeholder="e.g. Blank page after saving settings">
 <label for="description"><span class="icon" data-icon="text"></span>Description of the problem</label>
 <div class="area"><textarea id="description" required maxlength="2000" placeholder="Describe what happened in your own words…"></textarea><small id="count">0 / 2000</small></div>
+<p id="tip" role="status" hidden></p>
 <button class="primary">Check my report <span class="icon" data-icon="arrow"></span></button>
 </form>
 </section>
-<section id="flow" hidden tabindex="-1"></section>
-<footer><span class="icon" data-icon="lock"></span>Everything stays in your browser.</footer>
+<section id="flow" class="card" hidden></section>
+<div class="privacy"><span class="icon" data-icon="lock"></span>Everything stays in your browser.</div>
+</div>
 </main>
 <dialog aria-labelledby="guide">
 <h2 id="guide">How it works</h2>
-<p>Describe the bug in plain language. Each filled field earns its listed points. The first three fields give you 30%. The guided questions collect the remaining details.</p>
+<p>Describe the bug, check what’s missing, then answer one question at a time. You can edit your answers before copying the report into a GitHub issue.</p>
 <div id="weights"></div>
-<p>Each environment field earns 5%. “I'm not sure” lets you move on without earning points. Extra notes are optional.</p>
-<p>Preview your report, then copy the Markdown into a GitHub issue or save a file. Closing or refreshing this page clears your draft.</p>
+<p>The device and browser earn 5% each. “I'm not sure” earns no points. Optional notes and wording suggestions never change your score.</p>
+<p>Copy or download your report before refreshing or closing the page. Your draft lives only in this tab.</p>
 <form method="dialog"><button class="primary">Got it</button></form>
 </dialog>
 </body>
