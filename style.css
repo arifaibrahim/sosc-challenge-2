@@ -1,0 +1,70 @@
+*{box-sizing:border-box}
+:root{color-scheme:dark;--accent:#bba4ff;--line:#393750;--muted:#b6b5cc}
+body{margin:0;background:#0c0c20;color:#f7f6ff;font:16px/1.5 "Inter","Segoe UI",Arial,sans-serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;z-index:-1;image-rendering:pixelated}
+header,.brand,button,label,footer,.row,.actions{display:flex;align-items:center}
+header,.row{justify-content:space-between}
+header{padding:0 6%;height:80px;border-bottom:1px solid #ffffff12;background:#0d0d20d9}
+.brand{gap:12px;font-weight:750;font-size:23px;letter-spacing:-.95px}
+.brand svg{width:34px}
+button{font:inherit;cursor:pointer;justify-content:center;gap:9px;font-size:15px;font-weight:600;background:#24243d;border:1px solid var(--line);color:inherit;border-radius:10px;padding:11px 16px;transition:filter .15s,background .15s}
+button:hover{background:#323252}
+#help{background:transparent;border:0;padding:8px 0;color:#deddeb;font-size:14px}
+#help:hover,span,b{color:var(--accent)}
+.icon,svg{display:block}
+.icon svg{width:18px;height:18px}
+main{max-width:1000px;margin:auto;padding:clamp(44px,8vh,100px) 20px 58px;text-align:center}
+h1,h2,p{margin:0}
+h1{font-size:clamp(34px,4vw,56px);letter-spacing:-.052em;line-height:1.14}
+p{color:var(--muted);margin-top:12px}
+section>p{font-size:18px}
+.card,dialog{background:#19192ffb;border:1px solid #3b3958;box-shadow:0 18px 55px #05051859,inset 0 1px #ffffff06;border-radius:20px;padding:34px 36px;text-align:left;width:100%;max-width:640px;margin:36px auto 0}
+label{font-size:15px;font-weight:600;gap:9px;margin:22px 0 9px}
+.card>label:first-child{margin-top:0}
+input,textarea,select,pre,article{background:#101024;border:1px solid var(--line);border-radius:10px;font:inherit;color:inherit;padding:13px 15px;width:100%;display:block}
+input,textarea,select{font-size:15px}
+::placeholder{color:#9292ac;opacity:1}
+:focus-visible{outline:2px solid #b39afa;outline-offset:2px}
+input:focus,textarea:focus,select:focus{outline:0;border-color:#a98aff;box-shadow:0 0 0 3px #9966ff20}
+.area{position:relative}
+textarea{resize:vertical;min-height:130px}
+#description{padding-bottom:34px}
+small{font-size:13px;color:#aaa9c1}
+#count{position:absolute;right:17px;bottom:10px;pointer-events:none}
+.primary{background:linear-gradient(105deg,#9262f8,#7547e9);border-color:#a17aff;box-shadow:0 4px 16px #6636e125,inset 0 1px #ffffff22;color:white;font-size:16px;min-height:51px;width:100%;margin-top:26px}
+.primary:hover{filter:brightness(1.12)}
+.primary span{color:white}
+footer{justify-content:center;gap:8px;margin-top:22px;color:#b9b8d3;font-size:14px}
+footer svg{max-width:15px}
+dialog{margin:auto;max-width:min(480px,94vw);font-size:15px}
+dialog::backdrop{background:#050516bd;backdrop-filter:blur(6px)}
+#weights{margin-top:15px}
+.row{padding:5px 0;gap:10px}
+#flow{outline:none}
+#flow h1{font-size:38px}
+#flow .card{margin-top:22px}
+h2{letter-spacing:-.03em;line-height:1.25}
+.actions{gap:10px;flex-wrap:wrap;margin-top:24px}
+.actions button{flex:auto;min-height:48px}
+.actions .primary{margin:0;width:auto}
+progress{width:100%;accent-color:#a179ff;height:12px;margin:10px 0 24px}
+.check{font-weight:400;cursor:pointer}
+input[type=checkbox]{width:18px;height:18px;accent-color:#8955ed}
+:disabled{opacity:.5;cursor:default}
+details{margin-top:16px;color:var(--muted)}
+summary{cursor:pointer;color:var(--accent)}
+.item{border-bottom:1px solid var(--line);padding:12px 0}
+.item p{margin:0;font-size:15px}
+pre,article{overflow-wrap:anywhere;margin:22px 0 0;max-height:50vh;overflow:auto}
+pre{white-space:pre-wrap;font:14px/1.6 monospace}
+article h2{margin:15px 0 5px;font-size:19px}
+article p{margin:0;white-space:pre-wrap}
+article h2:first-child{font-size:25px;margin-top:0}
+#status{color:#cebaff}
+@media(max-height:820px) and (min-width:701px){
+header{height:68px}main{padding-top:38px}.card{margin-top:26px;padding:26px 32px}label{margin-top:15px}textarea{min-height:110px}footer{margin-top:15px}}
+@media(max-width:700px){
+header{height:66px}.brand{font-size:19px;gap:7px}.brand svg{width:26px}#help{font-size:13px;gap:5px}
+main{padding:38px 16px 90px}h1 span{display:block}section>p{font-size:16px}.card,dialog{padding:23px 19px}.card{margin-top:25px}input,textarea,select{font-size:16px}#flow h1{font-size:31px}
+}
+[hidden]{display:none!important}
