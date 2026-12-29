@@ -101,3 +101,11 @@ th:last-child{color:var(--mint)}
 }
 .brand svg{fill:currentColor;stroke:none}
 #mascot{stroke:none}
+
+.enhance{margin-top:14px}
+.enhance small,#aiNotice{display:block;color:var(--muted);font-size:13px;margin-top:7px}
+#improve,#acceptAI{color:var(--mint);border-color:#65e9c86b;background:#19393f}
+#rewrite{margin-top:14px;padding:15px;border:1px solid var(--line);border-radius:12px;background:#13132b}
+#aiText{white-space:pre-wrap;overflow-wrap:anywhere;color:white;margin:8px 0}
+#rewrite .actions{margin-top:12px}
+#aiNotice:empty{display:none}

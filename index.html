@@ -44,11 +44,26 @@
 <label for="description"><span class="icon" data-icon="text"></span>Description of the problem</label>
 <div class="area"><textarea id="description" required maxlength="2000" placeholder="Describe what happened in your own words…"></textarea><small id="count">0 / 2000</small></div>
 <p id="tip" role="status" hidden></p>
+<div class="enhance">
+  <button id="improve" type="button">✦ Improve with AI</button>
+  <small>Optional. Clicking sends the description to Cloudflare Workers AI. Remove private details first.</small>
+  <div id="aiNotice" role="status"></div>
+  <section id="rewrite" hidden>
+    <h3>Suggested description</h3>
+    <p id="aiText"></p>
+    <small>Check the facts before accepting.</small>
+    <div class="actions">
+      <button type="button" id="acceptAI">Use improved description</button>
+      <button type="button" id="keepAI">Keep original</button>
+    </div>
+  </section>
+</div>
+
 <button class="primary">Check my report <span class="icon" data-icon="arrow"></span></button>
 </form>
 </section>
 <section id="flow" class="card" hidden></section>
-<div class="privacy"><span class="icon" data-icon="lock"></span>Everything stays in your browser.</div>
+<div class="privacy"><span class="icon" data-icon="lock"></span>Only optional AI rewrites send your description to Cloudflare.</div>
 </div>
 </main>
 <dialog aria-labelledby="guide">

@@ -51,6 +51,77 @@
       $("tip").textContent=suggestion;
       $("tip").hidden=!vague($("description").value);
     }
+    // Only the description is sent, and only on an explicit click.
+    const desc=$("description"), improve=$("improve"), noticeAI=$("aiNotice");
+    let pending=null, cached=null;
+    function dismissAI(){
+      if(pending) pending.abort();
+      pending=null;
+      improve.disabled=false;
+      $("rewrite").hidden=true;
+      $("aiText").textContent="";
+      noticeAI.textContent="";
+    }
+    function displayAI(){
+      if(!cached || desc.value.trim()!==cached.input)return;
+      if(cached.input===cached.text){
+        noticeAI.textContent="No wording changes suggested. Add details if you can.";
+        return;
+      }
+      noticeAI.textContent="";
+      $("aiText").textContent=cached.text;
+      $("rewrite").hidden=false;
+    }
+    desc.oninput=dismissAI;
+    form.onreset=()=>{dismissAI();cached=null};
+    $("keepAI").onclick=dismissAI;
+    $("acceptAI").onclick=()=>{
+      if(cached && desc.value.trim()===cached.input){
+        desc.value=cached.text;
+        desc.setCustomValidity("");
+        hint();
+      }
+      dismissAI();
+      desc.focus();
+    };
+    improve.onclick=async()=>{
+      const input=desc.value.trim();
+      if(pending)return;
+      if(!input){noticeAI.textContent="Write a description first.";desc.focus();return}
+      if(location.protocol==="file:" || (location.origin && location.origin!=="http://127.0.0.1:8787")){
+        noticeAI.textContent="Open http://127.0.0.1:8787 to use AI. You can still check your report offline.";
+        return;
+      }
+      if(cached && cached.input===input){displayAI();return}
+      const controller=new AbortController();
+      pending=controller;
+      improve.disabled=true;
+      noticeAI.textContent="Improving your description…";
+      const timer=setTimeout(()=>controller.abort(),50000);
+      try{
+        const res=await fetch("/api/improve",{
+          method:"POST",headers:{"Content-Type":"application/json"},
+          body:JSON.stringify({description:input}),signal:controller.signal
+        });
+        if(pending!==controller)return;
+        const data=await res.json().catch(()=>null);
+        if(pending!==controller || desc.value.trim()!==input)return;
+        if(!res.ok || typeof data?.suggestion!=="string" || !data.suggestion.trim() || data.suggestion.length>2000){
+          const fallback=res.status===429?"Please wait a minute before trying AI again.":
+            "Local API HTTP "+res.status+". Restart npm run dev and open http://127.0.0.1:8787.";
+          noticeAI.textContent=data?.diagnostic || fallback;
+          return;
+        }
+        cached={input,text:data.suggestion.trim()};
+        displayAI();
+      }catch{
+        if(pending===controller)noticeAI.textContent=controller.signal.aborted?"TIMEOUT — Retry in a moment.":"Local API unavailable. Start npm run dev and open http://127.0.0.1:8787.";
+      }finally{
+        clearTimeout(timer);
+        if(pending===controller){pending=null;improve.disabled=false}
+      }
+    };
+
     function show(html){
       main.classList.add("active");
       document.querySelector("aside").hidden=true;
@@ -77,6 +148,7 @@
       hint();
     };
     form.onsubmit=e=>{
+      dismissAI();
       e.preventDefault();
       for(const [k] of sections.slice(0,3)){
         answers[k]=$(k).value;
